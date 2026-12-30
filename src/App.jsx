@@ -17,7 +17,7 @@ const columns = [
   { id: 'review', title: 'Em revisão', color: 'purple' },
   { id: 'done', title: 'Concluído', color: 'green' },
 ];
-const departments = ['Vexlor.AI', 'Vexlor.Growth', 'Vexlor.Digital'];
+const departments = ['Vexlor.AI', 'Vexlor.Growth', 'Vexlor.Digital', 'Vexlor.Analista'];
 const priorities = { low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente' };
 const dateLabel = (value) => value ? new Date(value + 'T12:00:00').toLocaleDateString('pt-BR') : 'Sem prazo';
 
