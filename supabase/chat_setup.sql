@@ -14,15 +14,19 @@ alter table public.chat_messages drop constraint if exists chat_messages_channel
 alter table public.chat_messages add constraint chat_messages_channel_check
   check (channel in ('geral', 'vexlor-ai', 'vexlor-growth', 'vexlor-digital', 'vexlor-analista'));
 
+alter table public.chat_messages add column if not exists sender_department text;
+
 alter table public.chat_messages enable row level security;
 
 grant select, insert on table public.chat_messages to authenticated;
 
+drop policy if exists "Acesso por responsabilidade" on public.chat_messages;
 drop policy if exists "Integrantes podem ler mensagens do chat" on public.chat_messages;
 create policy "Integrantes podem ler mensagens do chat"
 on public.chat_messages for select to authenticated
 using (true);
 
+drop policy if exists "Envio por responsavel" on public.chat_messages;
 drop policy if exists "Integrantes podem enviar mensagens no chat" on public.chat_messages;
 create policy "Integrantes podem enviar mensagens no chat"
 on public.chat_messages for insert to authenticated
