@@ -6,7 +6,6 @@ const channels = [
   { id: 'vexlor-ai', name: 'Vexlor.AI', description: 'Responsável: Lucas', responsibleEmail: 'lucasgarniersantos@gmail.com' },
   { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Responsável ainda não definido' },
   { id: 'vexlor-digital', name: 'Vexlor.Digital', description: 'Responsável: Luis Felipe', responsibleEmail: 'luis.fefabricio@gmail.com' },
-  { id: 'vexlor-tech', name: 'Vexlor.Tech', description: 'Responsável ainda não definido' },
 ];
 
 export default function Chat({ supabase, session }) {
