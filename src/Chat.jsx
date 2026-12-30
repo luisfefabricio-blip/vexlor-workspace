@@ -9,6 +9,22 @@ const channels = [
   { id: 'vexlor-analista', name: 'Vexlor.Analista', description: 'Responsável: Gustavo' },
 ];
 
+
+function groupResponsibleName(item) {
+  const department = String(item.sender_department || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const responsibleByDepartment = {
+    'vexloranalista': 'Gustavo',
+    'analista': 'Gustavo',
+    'vexlorgrowth': 'Huerick',
+    'growth': 'Huerick',
+    'vexlorai': 'Lucas',
+    'ia': 'Lucas',
+    'vexlordigital': 'Luis Felipe',
+    'digital': 'Luis Felipe',
+  };
+  return responsibleByDepartment[department] || item.sender_name || 'Integrante';
+}
+
 export default function Chat({ supabase, session }) {
   const [active, setActive] = useState('geral');
   const [messages, setMessages] = useState([]);
@@ -158,9 +174,10 @@ export default function Chat({ supabase, session }) {
             {!loading && messages.length === 0 && <div className="chat-empty"><MessageCircle size={28}/><strong>Esta conversa está começando</strong><span>Envie a primeira mensagem para a equipe.</span></div>}
             {messages.map(item => {
               const own = item.user_id === session.user.id;
+              const displayedSender = active === 'geral' ? groupResponsibleName(item) : (own ? 'Você' : (item.sender_name || 'Integrante'));
               return <article key={item.id} className={'chat-message ' + (own ? 'own' : '')}>
-                <div className="chat-message-avatar">{(item.sender_name || item.user_id || '?').slice(0,1).toUpperCase()}</div>
-                <div className="chat-message-body"><div className="chat-message-meta"><strong>{own ? 'Você' : (item.sender_name || 'Integrante')}</strong><small className="chat-message-department">{item.sender_department || selected.name}</small><time>{new Date(item.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div><p>{item.content}</p></div>
+                <div className="chat-message-avatar">{(active === 'geral' ? displayedSender : (item.sender_name || item.user_id || '?')).slice(0,1).toUpperCase()}</div>
+                <div className="chat-message-body"><div className="chat-message-meta"><strong>{displayedSender}</strong><small className="chat-message-department">{item.sender_department || selected.name}</small><time>{new Date(item.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div><p>{item.content}</p></div>
               </article>;
             })}
           </div>
