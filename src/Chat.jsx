@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Hash, Send, MessageCircle, Users, LoaderCircle, LockKeyhole } from 'lucide-react';
+import { Hash, Send, MessageCircle, Users, LoaderCircle } from 'lucide-react';
 
 const channels = [
   { id: 'geral', name: 'Geral', description: 'Todos os integrantes', icon: Users },
-  { id: 'vexlor-ai', name: 'Vexlor.IA', description: 'Responsável: Lucas • Acesso: Lucas e Luis Felipe', allowedEmails: ['lucasgarniersantos@gmail.com', 'luis.fefabricio@gmail.com'] },
-  { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Responsável: Ninguém (ainda)' },
-  { id: 'vexlor-digital', name: 'Vexlor.Digital', description: 'Responsável: Luis Felipe', responsibleEmail: 'luis.fefabricio@gmail.com' },
-  { id: 'vexlor-analista', name: 'Vexlor.Analista', description: 'Responsável ainda não definido' },
+  { id: 'vexlor-ai', name: 'Vexlor.IA', description: 'Setor representado por Lucas' },
+  { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Setor representado por seu responsável' },
+  { id: 'vexlor-digital', name: 'Vexlor.Digital', description: 'Setor representado por Luis Felipe' },
+  { id: 'vexlor-analista', name: 'Vexlor.Analista', description: 'Setor representado por seu responsável' },
 ];
 
 export default function Chat({ supabase, session }) {
@@ -14,13 +14,13 @@ export default function Chat({ supabase, session }) {
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState('');
   const [senderName, setSenderName] = useState(session.user.email || 'Integrante');
+  const [senderDepartment, setSenderDepartment] = useState('Equipe Vexlor');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const currentEmail = (session.user.email || '').toLowerCase();
   const visibleChannels = channels;
   const selected = channels.find(item => item.id === active);
-  const canAccess = !selected.allowedEmails || selected.allowedEmails.includes(currentEmail);
+  const canAccess = true;
 
   useEffect(() => {
     let alive = true;
@@ -28,14 +28,11 @@ export default function Chat({ supabase, session }) {
     setLoading(canAccess);
     setError('');
 
-    supabase.from('profiles').select('full_name').eq('id', session.user.id).maybeSingle()
+    supabase.from('profiles').select('full_name, department').eq('id', session.user.id).maybeSingle()
       .then(({ data }) => {
         if (alive && data?.full_name) setSenderName(data.full_name);
+        if (alive && data?.department) setSenderDepartment(data.department);
       });
-
-    if (!canAccess) {
-      return () => { alive = false; };
-    }
 
     supabase.from('chat_messages').select('*').eq('channel', active)
       .order('created_at', { ascending: true }).limit(200)
@@ -63,11 +60,11 @@ export default function Chat({ supabase, session }) {
   async function sendMessage(event) {
     event.preventDefault();
     const content = message.trim();
-    if (!content || sending || !canAccess) return;
+    if (!content || sending) return;
     setSending(true);
     setError('');
     const { data, error: insertError } = await supabase.from('chat_messages')
-      .insert({ channel: active, content, user_id: session.user.id, sender_name: senderName })
+      .insert({ channel: active, content, user_id: session.user.id, sender_name: senderName, sender_department: senderDepartment })
       .select().single();
     if (insertError) setError(insertError.message);
     else {
@@ -90,12 +87,7 @@ export default function Chat({ supabase, session }) {
     </aside>
     <div className="chat-conversation">
       <header className="chat-header"><div className="chat-header-icon"><Hash size={18}/></div><div><h2>{selected.name}</h2><p>{selected.description}</p></div></header>
-      {!canAccess ? (
-        <div className="chat-messages">
-          <div className="chat-empty"><LockKeyhole size={28}/><strong>Conversa restrita ao responsável</strong><span>Somente {selected.description.replace('Responsável: ', '')} pode visualizar e enviar mensagens neste setor.</span></div>
-        </div>
-      ) : (
-        <>
+      {(
           <div className="chat-messages">
             {loading && <div className="chat-empty"><LoaderCircle className="spin"/> Carregando mensagens...</div>}
             {!loading && messages.length === 0 && <div className="chat-empty"><MessageCircle size={28}/><strong>Esta conversa está começando</strong><span>Envie a primeira mensagem para a equipe.</span></div>}
@@ -103,7 +95,7 @@ export default function Chat({ supabase, session }) {
               const own = item.user_id === session.user.id;
               return <article key={item.id} className={'chat-message ' + (own ? 'own' : '')}>
                 <div className="chat-message-avatar">{(item.sender_name || item.user_id || '?').slice(0,1).toUpperCase()}</div>
-                <div className="chat-message-body"><div className="chat-message-meta"><strong>{own ? 'Você' : (item.sender_name || 'Integrante')}</strong><time>{new Date(item.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div><p>{item.content}</p></div>
+                <div className="chat-message-body"><div className="chat-message-meta"><strong>{own ? 'Você' : (item.sender_name || 'Integrante')}</strong><small className="chat-message-department">{item.sender_department || selected.name}</small><time>{new Date(item.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div><p>{item.content}</p></div>
               </article>;
             })}
           </div>
@@ -111,7 +103,6 @@ export default function Chat({ supabase, session }) {
             <input value={message} onChange={event => setMessage(event.target.value)} placeholder={'Mensagem para ' + selected.name + '...'} maxLength={4000}/>
             <button className="primary" disabled={sending || !message.trim()} aria-label="Enviar mensagem">{sending ? <LoaderCircle size={17} className="spin"/> : <Send size={17}/>}<span>Enviar</span></button>
           </form>
-        </>
       )}
       {error && <div className="chat-error">{error}</div>}
     </div>
