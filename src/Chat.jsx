@@ -3,10 +3,10 @@ import { Hash, Send, MessageCircle, Users, LoaderCircle } from 'lucide-react';
 
 const channels = [
   { id: 'geral', name: 'Geral', description: 'Todos os integrantes', icon: Users },
-  { id: 'vexlor-ai', name: 'Vexlor.AI', description: 'Conversa do setor' },
-  { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Conversa do setor' },
-  { id: 'vexlor-digital', name: 'Vexlor.Digital', description: 'Conversa do setor' },
-  { id: 'vexlor-tech', name: 'Vexlor.Tech', description: 'Conversa do setor' },
+  { id: 'vexlor-ai', name: 'Vexlor.AI', description: 'Responsável: Lucas', responsibleEmail: 'lucasgarniersantos@gmail.com' },
+  { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Responsável ainda não definido' },
+  { id: 'vexlor-digital', name: 'Vexlor.Digital', description: 'Responsável: Luis Felipe', responsibleEmail: 'luis.fefabricio@gmail.com' },
+  { id: 'vexlor-tech', name: 'Vexlor.Tech', description: 'Responsável ainda não definido' },
 ];
 
 export default function Chat({ supabase, session }) {
@@ -17,6 +17,8 @@ export default function Chat({ supabase, session }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const currentEmail = (session.user.email || '').toLowerCase();
+  const visibleChannels = channels.filter(item => !item.responsibleEmail || item.responsibleEmail === currentEmail);
 
   useEffect(() => {
     let alive = true;
@@ -71,7 +73,7 @@ export default function Chat({ supabase, session }) {
   return <section className="chat-page">
     <aside className="chat-rooms">
       <div className="chat-rooms-heading"><MessageCircle size={18}/><div><strong>Conversas</strong><small>Equipe Vexlor</small></div></div>
-      {channels.map(item => {
+      {visibleChannels.map(item => {
         const Icon = item.icon || Hash;
         return <button key={item.id} className={'chat-room ' + (active === item.id ? 'active' : '')} onClick={() => setActive(item.id)}>
           <span className="chat-room-icon"><Icon size={17}/></span>
