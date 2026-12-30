@@ -87,7 +87,7 @@ export default function Chat({ supabase, session }) {
     </aside>
     <div className="chat-conversation">
       <header className="chat-header"><div className="chat-header-icon"><Hash size={18}/></div><div><h2>{selected.name}</h2><p>{selected.description}</p></div></header>
-      {(
+      <>
           <div className="chat-messages">
             {loading && <div className="chat-empty"><LoaderCircle className="spin"/> Carregando mensagens...</div>}
             {!loading && messages.length === 0 && <div className="chat-empty"><MessageCircle size={28}/><strong>Esta conversa está começando</strong><span>Envie a primeira mensagem para a equipe.</span></div>}
@@ -103,7 +103,7 @@ export default function Chat({ supabase, session }) {
             <input value={message} onChange={event => setMessage(event.target.value)} placeholder={'Mensagem para ' + selected.name + '...'} maxLength={4000}/>
             <button className="primary" disabled={sending || !message.trim()} aria-label="Enviar mensagem">{sending ? <LoaderCircle size={17} className="spin"/> : <Send size={17}/>}<span>Enviar</span></button>
           </form>
-      )}
+      </>
       {error && <div className="chat-error">{error}</div>}
     </div>
   </section>;
