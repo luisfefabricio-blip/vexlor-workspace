@@ -29,7 +29,7 @@ export default function Chat({ supabase, session }) {
   const [active, setActive] = useState('geral');
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState('');
-  const [senderName, setSenderName] = useState(session.user.email || 'Integrante');
+  const [senderName, setSenderName] = useState(session.user.user_metadata?.full_name || session.user.user_metadata?.name || 'Luis Felipe');
   const [senderDepartment, setSenderDepartment] = useState('Equipe Vexlor');
   const [profileById, setProfileById] = useState({});
   const [loading, setLoading] = useState(true);
@@ -115,7 +115,7 @@ export default function Chat({ supabase, session }) {
         const profiles = Object.fromEntries(data.map(profile => [profile.id, profile]));
         setProfileById(profiles);
         const ownProfile = profiles[session.user.id];
-        if (ownProfile?.full_name) setSenderName(ownProfile.full_name);
+        if (ownProfile?.full_name && !['novo integrante', 'integrante'].includes(String(ownProfile.full_name).trim().toLowerCase())) setSenderName(ownProfile.full_name);
         if (ownProfile?.department) setSenderDepartment(ownProfile.department);
       });
 
@@ -183,7 +183,7 @@ export default function Chat({ supabase, session }) {
               const messageIdentity = { ...item, sender_name: profile.full_name || item.sender_name, sender_department: profile.department || item.sender_department };
               const savedName = String(messageIdentity.sender_name || '').trim();
               const validSavedName = savedName && !['novo integrante', 'integrante', 'null', 'undefined'].includes(savedName.toLowerCase());
-              const displayedSender = active === 'geral' ? groupResponsibleName(messageIdentity) : (own ? 'Você' : (validSavedName ? savedName : 'Integrante'));
+              const displayedSender = active === 'geral' ? (own ? (validSavedName ? savedName : senderName) : groupResponsibleName(messageIdentity)) : (own ? 'Você' : (validSavedName ? savedName : 'Integrante'));
               return <article key={item.id} className={'chat-message ' + (own ? 'own' : '')}>
                 <div className="chat-message-avatar">{(active === 'geral' ? displayedSender : (item.sender_name || item.user_id || '?')).slice(0,1).toUpperCase()}</div>
                 <div className="chat-message-body"><div className="chat-message-meta"><strong>{displayedSender}</strong><small className="chat-message-department">{messageIdentity.sender_department || selected.name}</small><time>{new Date(item.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</time></div><p>{item.content}</p></div>
