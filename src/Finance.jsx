@@ -3,6 +3,7 @@ import { Plus, TrendingUp, TrendingDown, Wallet, Target, LoaderCircle } from 'lu
 
 const money = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+const categories = { income: ['Venda de serviços', 'Venda de produtos', 'Contratos', 'Comissões', 'Outros recebimentos'], expense: ['Marketing e publicidade', 'Salários e pagamentos', 'Ferramentas e plataformas', 'Equipamentos', 'Impostos', 'Internet e infraestrutura', 'Outros gastos'] };
 
 export default function Finance({ supabase, session }) {
   const [transactions, setTransactions] = useState([]);
@@ -12,7 +13,7 @@ export default function Finance({ supabase, session }) {
   const [showTransaction, setShowTransaction] = useState(false);
   const [showGoal, setShowGoal] = useState(false);
   const [filter, setFilter] = useState('month');
-  const [form, setForm] = useState({ type: 'income', description: '', amount: '', category: 'Geral', occurred_on: today() });
+  const [form, setForm] = useState({ type: 'income', description: '', amount: '', category: 'Venda de serviços', occurred_on: today() });
   const [goal, setGoal] = useState({ name: '', period_type: 'monthly', target_value: '', starts_on: today(), ends_on: today() });
   const [saving, setSaving] = useState(false);
 
@@ -48,7 +49,7 @@ export default function Finance({ supabase, session }) {
     e.preventDefault(); setSaving(true); setError('');
     const { error } = await supabase.from('financial_transactions').insert({ ...form, amount: Number(form.amount), created_by: session.user.id });
     if (error) setError(error.message);
-    else { setShowTransaction(false); setForm({ type: 'income', description: '', amount: '', category: 'Geral', occurred_on: today() }); await load(); }
+    else { setShowTransaction(false); setForm({ type: 'income', description: '', amount: '', category: 'Venda de serviços', occurred_on: today() }); await load(); }
     setSaving(false);
   }
   async function saveGoal(e) {
@@ -81,7 +82,7 @@ export default function Finance({ supabase, session }) {
     <section className="panel"><div className="panel-heading"><div><h3>Movimentações recentes</h3><p className="muted">Cada lançamento identifica quem cadastrou.</p></div></div>
       {loading ? <p className="muted"><LoaderCircle className="spin" size={15}/> Carregando...</p> : <div className="finance-table">{visible.map(item => <div className="finance-row" key={item.id}><div><strong>{item.description}</strong><small>{item.category} · {new Date(item.occurred_on + 'T12:00:00').toLocaleDateString('pt-BR')} · {item.profiles?.full_name || 'Integrante'}</small></div><b className={item.type === 'income' ? 'positive' : 'negative'}>{item.type === 'income' ? '+' : '−'} {money(item.amount)}</b></div>)}{visible.length === 0 && <p className="muted">Nenhuma movimentação neste período.</p>}</div>}
     </section>
-    {showTransaction && <div className="modal-backdrop"><section className="modal"><div className="modal-heading"><h2>Nova movimentação</h2><button className="icon-button" onClick={() => setShowTransaction(false)}>×</button></div><form className="data-form" onSubmit={saveTransaction}><label>Tipo<select value={form.type} onChange={e=>setForm({...form,type:e.target.value})}><option value="income">Receita</option><option value="expense">Despesa</option></select></label><label>Descrição<input required maxLength="240" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><div className="form-row"><label>Valor (R$)<input required type="number" min="0.01" step="0.01" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></label><label>Categoria<input required value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/></label></div><label>Data<input required type="date" value={form.occurred_on} onChange={e=>setForm({...form,occurred_on:e.target.value})}/></label><button className="primary full" disabled={saving}>{saving?'Salvando...':'Salvar movimentação'}</button></form></section></div>}
+    {showTransaction && <div className="modal-backdrop"><section className="modal"><div className="modal-heading"><h2>Nova movimentação</h2><button className="icon-button" onClick={() => setShowTransaction(false)}>×</button></div><form className="data-form" onSubmit={saveTransaction}><label>Tipo<select value={form.type} onChange={e=>setForm({...form,type:e.target.value,category:categories[e.target.value][0]})}><option value="income">Receita</option><option value="expense">Despesa</option></select></label><label>Descrição<input required maxLength="240" value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label><div className="form-row"><label>Valor (R$)<input required type="number" min="0.01" step="0.01" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/></label><label>Categoria<select required value={form.category} onChange={e=>setForm({...form,category:e.target.value})}>{categories[form.type].map(category => <option key={category} value={category}>{category}</option>)}</select></label></div><label>Data<input required type="date" value={form.occurred_on} onChange={e=>setForm({...form,occurred_on:e.target.value})}/></label><button className="primary full" disabled={saving}>{saving?'Salvando...':'Salvar movimentação'}</button></form></section></div>}
     {showGoal && <div className="modal-backdrop"><section className="modal"><div className="modal-heading"><h2>Nova meta financeira</h2><button className="icon-button" onClick={() => setShowGoal(false)}>×</button></div><form className="data-form" onSubmit={saveGoal}><label>Nome da meta<input required maxLength="120" value={goal.name} onChange={e=>setGoal({...goal,name:e.target.value})} placeholder="Ex.: Faturamento da empresa"/></label><div className="form-row"><label>Período<select value={goal.period_type} onChange={e=>setGoal({...goal,period_type:e.target.value})}><option value="daily">Diária</option><option value="weekly">Semanal</option><option value="monthly">Mensal</option><option value="yearly">Anual</option></select></label><label>Valor desejado (R$)<input required type="number" min="0.01" step="0.01" value={goal.target_value} onChange={e=>setGoal({...goal,target_value:e.target.value})}/></label></div><div className="form-row"><label>Data de início<input required type="date" value={goal.starts_on} onChange={e=>setGoal({...goal,starts_on:e.target.value})}/></label><label>Data de término<input required type="date" min={goal.starts_on} value={goal.ends_on} onChange={e=>setGoal({...goal,ends_on:e.target.value})}/></label></div><button className="primary full" disabled={saving}>{saving?'Salvando...':'Criar meta'}</button></form></section></div>}
   </div>;
 }
