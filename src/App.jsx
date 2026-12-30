@@ -130,7 +130,7 @@ export default function App() {
       <div className="sidebar-bottom"><div className="help-line"><CircleHelp size={16}/> Central de ajuda</div><button className="nav-item" onClick={signOut}><LogOut size={18}/> Sair da conta</button><div className="user-mini"><div className="avatar">{(session.user.email || 'V').slice(0,1).toUpperCase()}</div><div><strong>{session.user.email}</strong><small>Integrante</small></div></div></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><p className="eyebrow">VEXLOR.LABS / WORKSPACE</p><h1>{page==='board'?'Quadro de tarefas':page==='clients'?'Clientes':page==='chat'?'Chat da equipe':'Visão geral'}</h1></div><div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar tarefas..." /></div><button className="icon-button" title="Notificações"><Bell size={18}/></button><button className="avatar" title="Sair" onClick={signOut}>{(session.user.email || 'V').slice(0,1).toUpperCase()}</button></div></header>
+      <header className="topbar"><div><p className="eyebrow">VEXLOR.LABS / WORKSPACE</p><h1>{page==='board'?'Quadro de tarefas':page==='clients'?'Clientes':page==='chat'?'Chat da equipe':'Visão geral'}</h1></div><div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar tarefas..." /></div><ChatNotifications supabase={supabase} session={session} onOpenChat={() => setPage("chat")} /><button className="avatar" title="Sair" onClick={signOut}>{(session.user.email || 'V').slice(0,1).toUpperCase()}</button></div></header>
       {error && <div className="alert error page-alert"><AlertCircle size={16}/>{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
       {page==='overview' && <><section className="welcome-row"><div><p className="eyebrow">PAINEL DE CONTROLE</p><h2>Olá, equipe Vexlor<span className="brand-dot">.</span></h2><p className="muted">Aqui está o resumo das atividades da empresa.</p></div><button className="primary" onClick={()=>setShowTaskForm(true)}><Plus size={17}/> Nova tarefa</button></section><section className="stats-grid"><Stat icon={<ClipboardList/>} label="Total de tarefas" value={counts.total}/><Stat icon={<Activity/>} label="Em aberto" value={counts.active}/><Stat icon={<CheckCircle2/>} label="Concluídas" value={counts.done}/><Stat icon={<Clock3/>} label="Atrasadas" value={counts.overdue}/></section><section className="panel"><div className="panel-heading"><div><h3>Atividades recentes</h3><p className="muted">Últimas tarefas cadastradas.</p></div><button className="text-button" onClick={()=>setPage('board')}>Ver quadro <ArrowRight size={15}/></button></div><TaskList tasks={filteredTasks.slice(0,6)} profiles={profiles}/></section></>}
       {page==='board' && <><div className="section-toolbar"><div><p className="muted">Acompanhe o andamento de cada entrega.</p></div><button className="primary" onClick={()=>setShowTaskForm(true)}><Plus size={17}/> Nova tarefa</button></div><div className="kanban">{columns.map(col=><section className="kanban-column" key={col.id}><div className="column-heading"><span className={'status-dot '+col.color}/><h3>{col.title}</h3><span className="column-count">{filteredTasks.filter(t=>t.status===col.id).length}</span></div><div className="task-stack">{filteredTasks.filter(t=>t.status===col.id).map(task=><TaskCard key={task.id} task={task} onMove={moveTask} />)}{filteredTasks.filter(t=>t.status===col.id).length===0 && <div className="empty-column">Nenhuma tarefa aqui.</div>}</div></section>)}</div></>}
@@ -150,3 +150,48 @@ function TaskCard({task,onMove}) {
 }
 function TaskList({tasks}) { return <div className="task-list">{tasks.map(t=><div className="task-list-row" key={t.id}><div><strong>{t.title}</strong><small>{t.department || 'Geral'} · {t.profiles?.full_name || 'Sem responsável'}</small></div><span className={'list-status '+t.status}>{columns.find(c=>c.id===t.status)?.title}</span></div>)}{tasks.length===0 && <p className="muted">Nenhuma atividade cadastrada.</p>}</div>; }
 function Modal({title,children,onClose}) { return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><section className="modal"><div className="modal-heading"><h2>{title}</h2><button className="icon-button" onClick={onClose}><X size={18}/></button></div>{children}</section></div>; }
+
+
+function ChatNotifications({ supabase, session, onOpenChat }) {
+  const [unread, setUnread] = useState(0);
+  const [latest, setLatest] = useState([]);
+  const [permission, setPermission] = useState(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+
+  useEffect(() => {
+    if (!session) return;
+    const subscription = supabase.channel('workspace-notifications-' + session.user.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, ({ new: item }) => {
+        if (item.user_id === session.user.id) return;
+        const title = (item.sender_name || 'Integrante') + ' • ' + (item.sender_department || item.channel || 'Vexlor');
+        const body = item.content || 'Nova mensagem recebida';
+        setLatest(current => [{ id: item.id, title, body, channel: item.channel }, ...current].slice(0, 5));
+        setUnread(count => count + 1);
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          new Notification(title, { body, tag: item.id });
+        }
+      }).subscribe();
+    return () => { supabase.removeChannel(subscription); };
+  }, [supabase, session.user.id]);
+
+  async function handleClick() {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      const result = await Notification.requestPermission();
+      setPermission(result);
+    }
+    setUnread(0);
+    if (latest.length) onOpenChat();
+  }
+
+  return <div className="notification-control">
+    <button className="icon-button notification-bell" title="Ativar notificações e abrir chat" onClick={handleClick}>
+      <Bell size={18}/>{unread > 0 && <span className="notification-count">{unread > 9 ? '9+' : unread}</span>}
+    </button>
+    {latest.length > 0 && <div className="notification-preview">
+      <strong>Mensagens recentes</strong>
+      {latest.slice(0, 3).map(item => <button key={item.id} onClick={() => { setUnread(0); onOpenChat(); }}>
+        <b>{item.title}</b><span>{item.body}</span>
+      </button>)}
+      {permission === 'denied' && <small>Notificações do navegador bloqueadas nas configurações.</small>}
+    </div>}
+  </div>;
+}
