@@ -1,0 +1,7 @@
+import { useEffect,useState } from 'react';
+import { LoaderCircle, History as HistoryIcon } from 'lucide-react';
+export default function History({supabase}) {
+ const [items,setItems]=useState([]);const [loading,setLoading]=useState(true);const [error,setError]=useState('');
+ useEffect(()=>{supabase.from('activity_logs').select('*, profiles:actor_id(full_name)').order('created_at',{ascending:false}).limit(200).then(({data,error})=>{if(error)setError(error.message);setItems(data||[]);setLoading(false);});},[supabase]);
+ return <div className="feature-page"><section className="panel"><div className="panel-heading"><div><h3><HistoryIcon size={17}/> Histórico de atividades</h3><p className="muted">Registro automático de alterações em tarefas e clientes.</p></div></div>{error&&<div className="alert error">{error}</div>}{loading?<p className="muted"><LoaderCircle className="spin"/> Carregando histórico...</p>:items.map(x=><div className="finance-row" key={x.id}><div><strong>{x.profiles?.full_name||'Integrante'} · {x.action==='insert'?'criou':x.action==='update'?'alterou':'excluiu'} {x.entity_type==='tasks'?'uma tarefa':'um cliente'}</strong><small>{new Date(x.created_at).toLocaleString('pt-BR')}</small></div></div>)}{!loading&&!items.length&&<p className="muted">Nenhuma atividade registrada ainda. Novas alterações em tarefas e clientes aparecerão aqui.</p>}</section></div>;
+}
