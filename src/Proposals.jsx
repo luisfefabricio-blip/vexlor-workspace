@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Plus, CalendarDays, Clock3, CheckCircle2, XCircle, Users, ClipboardList, LoaderCircle } from 'lucide-react';
+import { Plus, CalendarDays, Clock3, CheckCircle2, XCircle, Users, LoaderCircle } from 'lucide-react';
 
 const departments = ['Vexlor.IA', 'Vexlor.Growth', 'Vexlor.Digital', 'Vexlor.Analista'];
 const priorities = { low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente' };
@@ -25,7 +25,7 @@ export default function Proposals({ supabase, session, profiles, onTaskCreated }
 
   const visible = useMemo(() => filter === 'all' ? items : items.filter(p => p.status === filter), [items, filter]);
   const updatePerson = (id, patch) => setPeople(current => ({ ...current, [id]: { available: false, when: '', ...(current[id] || {}), ...patch } }));
-  const participantData = () => profiles.map(p => ({ id: p.id, name: p.full_name, available: !!people[p.id]?.available, when: people[p.id]?.when || '' })).filter(p => p.available || p.when);
+  const participantData = () => profiles.map(p => ({ id: p.id, name: p.full_name, available: !!people[p.id]?.available, when: people[p.id]?.when || '' }));
 
   async function saveProposal(event) {
     event.preventDefault(); setSaving(true); setError('');
