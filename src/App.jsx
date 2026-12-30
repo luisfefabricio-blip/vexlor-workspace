@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import Chat from './Chat';
+import Finance from './Finance';
+import Performance from './Performance';
+import History from './History';
+import Files from './Files';
 import {
   Activity, Bell, CalendarDays, Check, ChevronDown, CircleHelp, ClipboardList,
   Clock3, Command, LayoutDashboard, LogOut, Menu, Plus, Search, Settings,
-  Users, X, ArrowRight, AlertCircle, CheckCircle2, LoaderCircle, MessageCircle
+  Users, X, ArrowRight, AlertCircle, CheckCircle2, LoaderCircle, MessageCircle, TrendingUp, History as HistoryIcon, FolderOpen, Wallet
 } from 'lucide-react';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -127,15 +131,23 @@ export default function App() {
         <button className={page==='board'?'nav-item active':'nav-item'} onClick={()=>setPage('board')}><ClipboardList size={18}/> Quadro de tarefas</button>
         <button className={page==='clients'?'nav-item active':'nav-item'} onClick={()=>setPage('clients')}><Users size={18}/> Clientes <span className="nav-count">{clients.length}</span></button>
         <button className={page==='chat'?'nav-item active':'nav-item'} onClick={()=>{setPage('chat');setTeamChatUnread(0);}}><MessageCircle size={18}/> Chat da equipe {teamChatUnread>0 && <span className="notification-count nav-chat-count">{teamChatUnread>99?'99+':teamChatUnread}</span>}</button>
+        <button className={page==='performance'?'nav-item active':'nav-item'} onClick={()=>setPage('performance')}><TrendingUp size={18}/> Desempenho</button>
+        <button className={page==='history'?'nav-item active':'nav-item'} onClick={()=>setPage('history')}><HistoryIcon size={18}/> Histórico</button>
+        <button className={page==='files'?'nav-item active':'nav-item'} onClick={()=>setPage('files')}><FolderOpen size={18}/> Arquivos</button>
+        <button className={page==='finance'?'nav-item active':'nav-item'} onClick={()=>setPage('finance')}><Wallet size={18}/> Financeiro</button>
       </nav>
       <div className="sidebar-bottom"><div className="help-line"><CircleHelp size={16}/> Central de ajuda</div><button className="nav-item" onClick={signOut}><LogOut size={18}/> Sair da conta</button><div className="user-mini"><div className="avatar">{(session.user.email || 'V').slice(0,1).toUpperCase()}</div><div><strong>{session.user.email}</strong><small>Integrante</small></div></div></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><p className="eyebrow">VEXLOR.LABS / WORKSPACE</p><h1>{page==='board'?'Quadro de tarefas':page==='clients'?'Clientes':page==='chat'?'Chat da equipe':'Visão geral'}</h1></div><div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar tarefas..." /></div><ChatNotifications supabase={supabase} session={session} onOpenChat={() => {setPage("chat");setTeamChatUnread(0);}} onUnreadChange={setTeamChatUnread} /><button className="avatar" title="Sair" onClick={signOut}>{(session.user.email || 'V').slice(0,1).toUpperCase()}</button></div></header>
+      <header className="topbar"><div><p className="eyebrow">VEXLOR.LABS / WORKSPACE</p><h1>{{board:'Quadro de tarefas',clients:'Clientes',chat:'Chat da equipe',performance:'Desempenho',history:'Histórico de atividades',files:'Central de arquivos',finance:'Financeiro',overview:'Visão geral'}[page] || 'Visão geral'}</h1></div><div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar tarefas..." /></div><ChatNotifications supabase={supabase} session={session} onOpenChat={() => {setPage("chat");setTeamChatUnread(0);}} onUnreadChange={setTeamChatUnread} /><button className="avatar" title="Sair" onClick={signOut}>{(session.user.email || 'V').slice(0,1).toUpperCase()}</button></div></header>
       {error && <div className="alert error page-alert"><AlertCircle size={16}/>{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
       {page==='overview' && <><section className="welcome-row"><div><p className="eyebrow">PAINEL DE CONTROLE</p><h2>Olá, equipe Vexlor<span className="brand-dot">.</span></h2><p className="muted">Aqui está o resumo das atividades da empresa.</p></div><button className="primary" onClick={()=>setShowTaskForm(true)}><Plus size={17}/> Nova tarefa</button></section><section className="stats-grid"><Stat icon={<ClipboardList/>} label="Total de tarefas" value={counts.total}/><Stat icon={<Activity/>} label="Em aberto" value={counts.active}/><Stat icon={<CheckCircle2/>} label="Concluídas" value={counts.done}/><Stat icon={<Clock3/>} label="Atrasadas" value={counts.overdue}/></section><section className="panel"><div className="panel-heading"><div><h3>Atividades recentes</h3><p className="muted">Últimas tarefas cadastradas.</p></div><button className="text-button" onClick={()=>setPage('board')}>Ver quadro <ArrowRight size={15}/></button></div><TaskList tasks={filteredTasks.slice(0,6)} profiles={profiles}/></section></>}
       {page==='board' && <><div className="section-toolbar"><div><p className="muted">Acompanhe o andamento de cada entrega.</p></div><button className="primary" onClick={()=>setShowTaskForm(true)}><Plus size={17}/> Nova tarefa</button></div><div className="kanban">{columns.map(col=><section className="kanban-column" key={col.id}><div className="column-heading"><span className={'status-dot '+col.color}/><h3>{col.title}</h3><span className="column-count">{filteredTasks.filter(t=>t.status===col.id).length}</span></div><div className="task-stack">{filteredTasks.filter(t=>t.status===col.id).map(task=><TaskCard key={task.id} task={task} onMove={moveTask} />)}{filteredTasks.filter(t=>t.status===col.id).length===0 && <div className="empty-column">Nenhuma tarefa aqui.</div>}</div></section>)}</div></>}
       {page==='chat' && <Chat supabase={supabase} session={session}/>}
+      {page==='performance' && <Performance tasks={tasks}/>}
+      {page==='history' && <History supabase={supabase}/>}
+      {page==='files' && <Files supabase={supabase} session={session}/>}
+      {page==='finance' && <Finance supabase={supabase} session={session}/>}
       {page==='clients' && <><div className="section-toolbar"><p className="muted">Organize os contatos e as solicitações recebidas.</p><button className="primary" onClick={()=>setShowClientForm(true)}><Plus size={17}/> Novo cliente</button></div><div className="client-grid">{clients.map(client=><article className="client-card" key={client.id}><div className="client-icon"><Users/></div><h3>{client.name}</h3><p className="muted">{client.company || 'Empresa não informada'}</p>{client.email && <p>{client.email}</p>}{client.phone && <p>{client.phone}</p>}{client.request_description && <div className="request-box">{client.request_description}</div>}</article>)}{clients.length===0 && <div className="empty-state">Nenhum cliente cadastrado ainda.</div>}</div></>}
       {loading && <div className="loading-line"><LoaderCircle className="spin" size={16}/> Atualizando dados...</div>}
     </main>
