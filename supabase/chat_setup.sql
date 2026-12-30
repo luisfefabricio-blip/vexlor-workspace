@@ -1,8 +1,4 @@
 -- Vexlor Workspace: estrutura do chat interno
--- Migração: incluir o canal Vexlor.Analista em instalações já existentes.
-alter table public.chat_messages drop constraint if exists chat_messages_channel_check;
-alter table public.chat_messages add constraint chat_messages_channel_check
-  check (channel in ('geral', 'vexlor-ai', 'vexlor-growth', 'vexlor-digital', 'vexlor-analista'));
 
 create table if not exists public.chat_messages (
   id uuid primary key default gen_random_uuid(),
@@ -12,6 +8,11 @@ create table if not exists public.chat_messages (
   sender_name text not null,
   created_at timestamptz not null default now()
 );
+
+-- Atualiza a lista de canais permitidos, inclusive em instalações existentes.
+alter table public.chat_messages drop constraint if exists chat_messages_channel_check;
+alter table public.chat_messages add constraint chat_messages_channel_check
+  check (channel in ('geral', 'vexlor-ai', 'vexlor-growth', 'vexlor-digital', 'vexlor-analista'));
 
 alter table public.chat_messages enable row level security;
 
