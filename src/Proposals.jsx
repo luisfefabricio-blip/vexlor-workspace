@@ -2,6 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus, CalendarDays, Clock3, CheckCircle2, XCircle, Users, LoaderCircle } from 'lucide-react';
 
 const departments = ['Vexlor.IA', 'Vexlor.Growth', 'Vexlor.Digital', 'Vexlor.Analista'];
+const teamMembers = [
+  { key: 'gustavo', name: 'Gustavo', department: 'Vexlor.Analista' },
+  { key: 'huerick', name: 'Huerick', department: 'Vexlor.Growth' },
+  { key: 'lucas', name: 'Lucas', department: 'Vexlor.IA' },
+  { key: 'luis', name: 'Luis', department: 'Vexlor.Digital' }
+];
 const priorities = { low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente' };
 const blank = { title: '', objective: '', description: '', department: 'Vexlor.IA', topics: '', meeting_notes: '', meeting_date: '', meeting_minutes: '60', deadline: '', priority: 'medium' };
 
@@ -25,7 +31,10 @@ export default function Proposals({ supabase, session, profiles, onTaskCreated }
 
   const visible = useMemo(() => filter === 'all' ? items : items.filter(p => p.status === filter), [items, filter]);
   const updatePerson = (id, patch) => setPeople(current => ({ ...current, [id]: { available: false, when: '', ...(current[id] || {}), ...patch } }));
-  const participantData = () => profiles.map(p => ({ id: p.id, name: p.full_name, available: !!people[p.id]?.available, when: people[p.id]?.when || '' }));
+  const participantData = () => teamMembers.map(person => {
+    const profile = profiles.find(p => (p.full_name || '').trim().toLowerCase() === person.name.toLowerCase() || (person.key === 'luis' && (p.full_name || '').trim().toLowerCase() === 'luis felipe'));
+    return { id: profile?.id || null, name: person.name, department: person.department, available: !!people[person.key]?.available, when: people[person.key]?.when || '', accountPending: !profile };
+  });
 
   async function saveProposal(event) {
     event.preventDefault(); setSaving(true); setError('');
@@ -99,7 +108,7 @@ export default function Proposals({ supabase, session, profiles, onTaskCreated }
         <div className="form-row"><label>Data da reunião<input type="date" value={form.meeting_date} onChange={e=>setForm({...form,meeting_date:e.target.value})}/></label><label>Tempo gasto (minutos)<input type="number" min="0" value={form.meeting_minutes} onChange={e=>setForm({...form,meeting_minutes:e.target.value})}/></label></div>
         <label>Prazo previsto para conclusão<input type="date" value={form.deadline} onChange={e=>setForm({...form,deadline:e.target.value})}/></label>
         <div className="proposal-people"><strong>Integrantes e disponibilidade</strong><p className="muted">Marque quem pode participar e informe quando cada pessoa estará disponível.</p>
-          {profiles.map(person=><div className="proposal-person" key={person.id}><label className="proposal-check"><input type="checkbox" checked={!!people[person.id]?.available} onChange={e=>updatePerson(person.id,{available:e.target.checked})}/><span>{person.full_name}</span></label><select aria-label={'Disponibilidade de '+person.full_name} value={people[person.id]?.when || ''} onChange={e=>updatePerson(person.id,{when:e.target.value})}><option value="">Quando (opcional)</option><option value="Imediatamente">Imediatamente</option><option value="Esta semana">Esta semana</option><option value="Próxima semana">Próxima semana</option><option value="A combinar">A combinar</option><option value="Indisponível">Indisponível</option></select></div>)}
+          {teamMembers.map(person=><div className="proposal-person" key={person.key}><label className="proposal-check"><input type="checkbox" checked={!!people[person.key]?.available} onChange={e=>updatePerson(person.key,{available:e.target.checked})}/><span>{person.name} <small>({person.department})</small></span></label><select aria-label={'Disponibilidade de '+person.name} value={people[person.key]?.when || ''} onChange={e=>updatePerson(person.key,{when:e.target.value})}><option value="">Quando (opcional)</option><option value="Imediatamente">Imediatamente</option><option value="Esta semana">Esta semana</option><option value="Próxima semana">Próxima semana</option><option value="A combinar">A combinar</option><option value="Indisponível">Indisponível</option></select></div>)}
         </div>
         <button className="primary full" disabled={saving}>{saving?'Salvando...':'Salvar proposta em análise'}</button>
       </form>
