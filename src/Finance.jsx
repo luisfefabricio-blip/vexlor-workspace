@@ -18,12 +18,14 @@ export default function Finance({ supabase, session }) {
 
   async function load() {
     setLoading(true); setError('');
-    const [t, g] = await Promise.all([
-      supabase.from('financial_transactions').select('*, profiles:created_by(full_name)').order('occurred_on', { ascending: false }).limit(500),
-      supabase.from('financial_goals').select('*').order('created_at', { ascending: false })
+    const [t, g, p] = await Promise.all([
+      supabase.from('financial_transactions').select('*').order('occurred_on', { ascending: false }).limit(500),
+      supabase.from('financial_goals').select('*').order('created_at', { ascending: false }),
+      supabase.from('profiles').select('id, full_name')
     ]);
-    if (t.error || g.error) setError((t.error || g.error).message);
-    setTransactions(t.data || []); setGoals(g.data || []); setLoading(false);
+    if (t.error || g.error || p.error) setError((t.error || g.error || p.error).message);
+    const names = Object.fromEntries((p.data || []).map(person => [person.id, person.full_name]));
+    setTransactions((t.data || []).map(item => ({ ...item, profiles: { full_name: names[item.created_by] } }))); setGoals(g.data || []); setLoading(false);
   }
   useEffect(() => { load(); }, [supabase]);
 
