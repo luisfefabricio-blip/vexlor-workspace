@@ -155,7 +155,7 @@ function Modal({title,children,onClose}) { return <div className="modal-backdrop
 function ChatNotifications({ supabase, session, onOpenChat }) {
   const [unread, setUnread] = useState(0);
   const [latest, setLatest] = useState([]);
-  const [permission, setPermission] = useState(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!session) return;
@@ -164,34 +164,22 @@ function ChatNotifications({ supabase, session, onOpenChat }) {
         if (item.user_id === session.user.id) return;
         const title = (item.sender_name || 'Integrante') + ' • ' + (item.sender_department || item.channel || 'Vexlor');
         const body = item.content || 'Nova mensagem recebida';
-        setLatest(current => [{ id: item.id, title, body, channel: item.channel }, ...current].slice(0, 5));
+        setLatest(current => [{ id: item.id, title, body, channel: item.channel }, ...current].slice(0, 10));
         setUnread(count => count + 1);
-        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-          new Notification(title, { body, tag: item.id });
-        }
       }).subscribe();
     return () => { supabase.removeChannel(subscription); };
   }, [supabase, session.user.id]);
 
-  async function handleClick() {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      const result = await Notification.requestPermission();
-      setPermission(result);
-    }
-    setUnread(0);
-    if (latest.length) onOpenChat();
-  }
-
   return <div className="notification-control">
-    <button className="icon-button notification-bell" title="Ativar notificações e abrir chat" onClick={handleClick}>
+    <button className="icon-button notification-bell" title="Notificações do chat" onClick={() => { setOpen(value => !value); setUnread(0); }}>
       <Bell size={18}/>{unread > 0 && <span className="notification-count">{unread > 9 ? '9+' : unread}</span>}
     </button>
-    {latest.length > 0 && <div className="notification-preview">
-      <strong>Mensagens recentes</strong>
-      {latest.slice(0, 3).map(item => <button key={item.id} onClick={() => { setUnread(0); onOpenChat(); }}>
+    {open && <div className="notification-preview">
+      <strong>Notificações</strong>
+      {latest.length === 0 && <small>Você não tem mensagens novas.</small>}
+      {latest.map(item => <button key={item.id} onClick={() => { setOpen(false); onOpenChat(); }}>
         <b>{item.title}</b><span>{item.body}</span>
       </button>)}
-      {permission === 'denied' && <small>Notificações do navegador bloqueadas nas configurações.</small>}
     </div>}
   </div>;
 }
