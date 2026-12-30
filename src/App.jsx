@@ -17,7 +17,7 @@ const columns = [
   { id: 'review', title: 'Em revisão', color: 'purple' },
   { id: 'done', title: 'Concluído', color: 'green' },
 ];
-const departments = ['Vexlor.AI', 'Vexlor.Growth', 'Vexlor.Digital', 'Vexlor.Analista'];
+const departments = ['Vexlor.IA', 'Vexlor.Growth', 'Vexlor.Digital', 'Vexlor.Analista'];
 const priorities = { low: 'Baixa', medium: 'Média', high: 'Alta', urgent: 'Urgente' };
 const dateLabel = (value) => value ? new Date(value + 'T12:00:00').toLocaleDateString('pt-BR') : 'Sem prazo';
 
@@ -38,7 +38,7 @@ export default function App() {
   const [showTaskForm, setShowTaskForm] = useState(false);
   const [showClientForm, setShowClientForm] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [taskForm, setTaskForm] = useState({ title: '', description: '', department: 'Vexlor.AI', status: 'todo', priority: 'medium', deadline: '', assigned_to: '' });
+  const [taskForm, setTaskForm] = useState({ title: '', description: '', department: 'Vexlor.IA', status: 'todo', priority: 'medium', deadline: '', assigned_to: '' });
   const [clientForm, setClientForm] = useState({ name: '', company: '', email: '', phone: '', request_description: '' });
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function App() {
     const payload = { ...taskForm, assigned_to: taskForm.assigned_to || null, deadline: taskForm.deadline || null, created_by: session.user.id };
     const { error } = await supabase.from('tasks').insert(payload);
     if (error) setError(error.message);
-    else { setShowTaskForm(false); setTaskForm({ title: '', description: '', department: 'Vexlor.AI', status: 'todo', priority: 'medium', deadline: '', assigned_to: '' }); await loadData(); }
+    else { setShowTaskForm(false); setTaskForm({ title: '', description: '', department: 'Vexlor.IA', status: 'todo', priority: 'medium', deadline: '', assigned_to: '' }); await loadData(); }
     setSaving(false);
   }
 
