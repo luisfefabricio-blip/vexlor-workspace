@@ -18,9 +18,73 @@ export default function Chat({ supabase, session }) {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [unread, setUnread] = useState({});
   const visibleChannels = channels;
   const selected = channels.find(item => item.id === active);
   const canAccess = true;
+
+  // Guarda a última leitura por setor neste navegador e por integrante.
+  useEffect(() => {
+    const key = 'vexlor-chat-read-' + session.user.id;
+    const stored = JSON.parse(localStorage.getItem(key) || '{}');
+    const now = new Date().toISOString();
+    const initial = { ...stored };
+    let changed = false;
+
+    channels.forEach(channel => {
+      if (!initial[channel.id]) {
+        initial[channel.id] = now;
+        changed = true;
+      }
+    });
+    if (changed) localStorage.setItem(key, JSON.stringify(initial));
+
+    let alive = true;
+    supabase.from('chat_messages')
+      .select('id, channel, user_id, created_at')
+      .in('channel', channels.map(channel => channel.id))
+      .order('created_at', { ascending: false })
+      .limit(500)
+      .then(({ data, error: queryError }) => {
+        if (!alive || queryError || !data) return;
+        const counts = {};
+        data.forEach(item => {
+          if (item.user_id !== session.user.id &&
+              item.created_at > (initial[item.channel] || now)) {
+            counts[item.channel] = (counts[item.channel] || 0) + 1;
+          }
+        });
+        setUnread(counts);
+      });
+
+    const subscriptions = channels.map(channel => supabase.channel('chat-notify-' + channel.id)
+      .on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'chat_messages',
+        filter: 'channel=eq.' + channel.id
+      }, ({ new: incoming }) => {
+        if (!alive || incoming.user_id === session.user.id) return;
+        if (channel.id === active) {
+          const next = { ...JSON.parse(localStorage.getItem(key) || '{}'), [channel.id]: incoming.created_at };
+          localStorage.setItem(key, JSON.stringify(next));
+          return;
+        }
+        setUnread(current => ({ ...current, [channel.id]: (current[channel.id] || 0) + 1 }));
+      }).subscribe());
+
+    return () => {
+      alive = false;
+      subscriptions.forEach(subscription => supabase.removeChannel(subscription));
+    };
+  }, [supabase, session.user.id, active]);
+
+  function openChannel(channelId) {
+    setActive(channelId);
+    setUnread(current => ({ ...current, [channelId]: 0 }));
+    const key = 'vexlor-chat-read-' + session.user.id;
+    const stored = JSON.parse(localStorage.getItem(key) || '{}');
+    stored[channelId] = new Date().toISOString();
+    localStorage.setItem(key, JSON.stringify(stored));
+  }
 
   useEffect(() => {
     let alive = true;
@@ -79,9 +143,10 @@ export default function Chat({ supabase, session }) {
       <div className="chat-rooms-heading"><MessageCircle size={18}/><div><strong>Conversas</strong><small>Equipe Vexlor</small></div></div>
       {visibleChannels.map(item => {
         const Icon = item.icon || Hash;
-        return <button key={item.id} className={'chat-room ' + (active === item.id ? 'active' : '')} onClick={() => setActive(item.id)}>
+        return <button key={item.id} className={'chat-room ' + (active === item.id ? 'active' : '')} onClick={() => openChannel(item.id)}>
           <span className="chat-room-icon"><Icon size={17}/></span>
           <span className="chat-room-label"><strong>{item.name}</strong><small>{item.description}</small></span>
+          {(unread[item.id] || 0) > 0 && <span className="chat-unread-badge" aria-label={unread[item.id] + ' mensagens não lidas'}>{unread[item.id] > 99 ? '99+' : unread[item.id]}</span>}
         </button>;
       })}
     </aside>
