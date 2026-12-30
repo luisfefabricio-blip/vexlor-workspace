@@ -32,6 +32,7 @@ export default function App() {
   const [tasks, setTasks] = useState([]);
   const [clients, setClients] = useState([]);
   const [profiles, setProfiles] = useState([]);
+  const [teamChatUnread, setTeamChatUnread] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -125,12 +126,12 @@ export default function App() {
         <button className={page==='overview'?'nav-item active':'nav-item'} onClick={()=>setPage('overview')}><LayoutDashboard size={18}/> Visão geral</button>
         <button className={page==='board'?'nav-item active':'nav-item'} onClick={()=>setPage('board')}><ClipboardList size={18}/> Quadro de tarefas</button>
         <button className={page==='clients'?'nav-item active':'nav-item'} onClick={()=>setPage('clients')}><Users size={18}/> Clientes <span className="nav-count">{clients.length}</span></button>
-        <button className={page==='chat'?'nav-item active':'nav-item'} onClick={()=>setPage('chat')}><MessageCircle size={18}/> Chat da equipe</button>
+        <button className={page==='chat'?'nav-item active':'nav-item'} onClick={()=>{setPage('chat');setTeamChatUnread(0);}}><MessageCircle size={18}/> Chat da equipe {teamChatUnread>0 && <span className="notification-count nav-chat-count">{teamChatUnread>99?'99+':teamChatUnread}</span>}</button>
       </nav>
       <div className="sidebar-bottom"><div className="help-line"><CircleHelp size={16}/> Central de ajuda</div><button className="nav-item" onClick={signOut}><LogOut size={18}/> Sair da conta</button><div className="user-mini"><div className="avatar">{(session.user.email || 'V').slice(0,1).toUpperCase()}</div><div><strong>{session.user.email}</strong><small>Integrante</small></div></div></div>
     </aside>
     <main className="main-content">
-      <header className="topbar"><div><p className="eyebrow">VEXLOR.LABS / WORKSPACE</p><h1>{page==='board'?'Quadro de tarefas':page==='clients'?'Clientes':page==='chat'?'Chat da equipe':'Visão geral'}</h1></div><div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar tarefas..." /></div><ChatNotifications supabase={supabase} session={session} onOpenChat={() => setPage("chat")} /><button className="avatar" title="Sair" onClick={signOut}>{(session.user.email || 'V').slice(0,1).toUpperCase()}</button></div></header>
+      <header className="topbar"><div><p className="eyebrow">VEXLOR.LABS / WORKSPACE</p><h1>{page==='board'?'Quadro de tarefas':page==='clients'?'Clientes':page==='chat'?'Chat da equipe':'Visão geral'}</h1></div><div className="top-actions"><div className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar tarefas..." /></div><ChatNotifications supabase={supabase} session={session} onOpenChat={() => {setPage("chat");setTeamChatUnread(0);}} onUnreadChange={setTeamChatUnread} /><button className="avatar" title="Sair" onClick={signOut}>{(session.user.email || 'V').slice(0,1).toUpperCase()}</button></div></header>
       {error && <div className="alert error page-alert"><AlertCircle size={16}/>{error}<button onClick={()=>setError('')}><X size={15}/></button></div>}
       {page==='overview' && <><section className="welcome-row"><div><p className="eyebrow">PAINEL DE CONTROLE</p><h2>Olá, equipe Vexlor<span className="brand-dot">.</span></h2><p className="muted">Aqui está o resumo das atividades da empresa.</p></div><button className="primary" onClick={()=>setShowTaskForm(true)}><Plus size={17}/> Nova tarefa</button></section><section className="stats-grid"><Stat icon={<ClipboardList/>} label="Total de tarefas" value={counts.total}/><Stat icon={<Activity/>} label="Em aberto" value={counts.active}/><Stat icon={<CheckCircle2/>} label="Concluídas" value={counts.done}/><Stat icon={<Clock3/>} label="Atrasadas" value={counts.overdue}/></section><section className="panel"><div className="panel-heading"><div><h3>Atividades recentes</h3><p className="muted">Últimas tarefas cadastradas.</p></div><button className="text-button" onClick={()=>setPage('board')}>Ver quadro <ArrowRight size={15}/></button></div><TaskList tasks={filteredTasks.slice(0,6)} profiles={profiles}/></section></>}
       {page==='board' && <><div className="section-toolbar"><div><p className="muted">Acompanhe o andamento de cada entrega.</p></div><button className="primary" onClick={()=>setShowTaskForm(true)}><Plus size={17}/> Nova tarefa</button></div><div className="kanban">{columns.map(col=><section className="kanban-column" key={col.id}><div className="column-heading"><span className={'status-dot '+col.color}/><h3>{col.title}</h3><span className="column-count">{filteredTasks.filter(t=>t.status===col.id).length}</span></div><div className="task-stack">{filteredTasks.filter(t=>t.status===col.id).map(task=><TaskCard key={task.id} task={task} onMove={moveTask} />)}{filteredTasks.filter(t=>t.status===col.id).length===0 && <div className="empty-column">Nenhuma tarefa aqui.</div>}</div></section>)}</div></>}
@@ -152,32 +153,42 @@ function TaskList({tasks}) { return <div className="task-list">{tasks.map(t=><di
 function Modal({title,children,onClose}) { return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><section className="modal"><div className="modal-heading"><h2>{title}</h2><button className="icon-button" onClick={onClose}><X size={18}/></button></div>{children}</section></div>; }
 
 
-function ChatNotifications({ supabase, session, onOpenChat }) {
+function ChatNotifications({ supabase, session, onOpenChat, onUnreadChange }) {
   const [unread, setUnread] = useState(0);
   const [latest, setLatest] = useState([]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!session) return;
+    const readKey = 'vexlor-team-chat-read-' + session.user.id;
+    const lastRead = localStorage.getItem(readKey) || new Date().toISOString();
+    supabase.from('chat_messages').select('id, user_id, created_at')
+      .gt('created_at', lastRead).neq('user_id', session.user.id)
+      .then(({ data, error }) => {
+        if (!error && data) {
+          setUnread(data.length);
+          onUnreadChange?.(data.length);
+        }
+      });
     const subscription = supabase.channel('workspace-notifications-' + session.user.id)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, ({ new: item }) => {
         if (item.user_id === session.user.id) return;
         const title = (item.sender_name || 'Integrante') + ' • ' + (item.sender_department || item.channel || 'Vexlor');
         const body = item.content || 'Nova mensagem recebida';
         setLatest(current => [{ id: item.id, title, body, channel: item.channel }, ...current].slice(0, 10));
-        setUnread(count => count + 1);
+        setUnread(count => { const next = count + 1; onUnreadChange?.(next); return next; });
       }).subscribe();
     return () => { supabase.removeChannel(subscription); };
-  }, [supabase, session.user.id]);
+  }, [supabase, session.user.id, onUnreadChange]);
 
   return <div className="notification-control">
-    <button className="icon-button notification-bell" title="Notificações do chat" onClick={() => { setOpen(value => !value); setUnread(0); }}>
+    <button className="icon-button notification-bell" title="Notificações do chat" onClick={() => { setOpen(value => !value); setUnread(0); onUnreadChange?.(0); }}>
       <Bell size={18}/>{unread > 0 && <span className="notification-count">{unread > 9 ? '9+' : unread}</span>}
     </button>
     {open && <div className="notification-preview">
       <strong>Notificações</strong>
       {latest.length === 0 && <small>Você não tem mensagens novas.</small>}
-      {latest.map(item => <button key={item.id} onClick={() => { setOpen(false); onOpenChat(); }}>
+      {latest.map(item => <button key={item.id} onClick={() => { setOpen(false); localStorage.setItem('vexlor-team-chat-read-' + session.user.id, new Date().toISOString()); onOpenChat(); }}>
         <b>{item.title}</b><span>{item.body}</span>
       </button>)}
     </div>}
