@@ -31,6 +31,7 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loginDepartment, setLoginDepartment] = useState('Vexlor.Analista');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [page, setPage] = useState('board');
@@ -63,8 +64,21 @@ export default function App() {
     event.preventDefault();
     if (!supabase) return;
     setAuthLoading(true); setAuthError('');
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) setAuthError(error.message);
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setAuthError(error.message);
+      setAuthLoading(false);
+      return;
+    }
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles').select('full_name, department').eq('id', data.user.id).single();
+    if (profileError || !profile?.department) {
+      await supabase.auth.signOut();
+      setAuthError('Esta conta ainda não possui um setor cadastrado. Peça ao administrador para atualizar o perfil no Supabase.');
+    } else if (profile.department !== loginDepartment) {
+      await supabase.auth.signOut();
+      setAuthError('O setor selecionado não corresponde ao setor cadastrado nesta conta. Selecione ' + profile.department + '.');
+    }
     setAuthLoading(false);
   }
 
@@ -121,7 +135,7 @@ export default function App() {
 
   if (!supabase) return <div className="center-screen"><div className="setup-card"><div className="brand-mark"><Command /></div><p className="eyebrow">CONFIGURAÇÃO NECESSÁRIA</p><h1>Conecte o seu banco de dados</h1><p>O projeto já está preparado. Falta adicionar a URL e a chave pública do projeto Supabase nas variáveis de ambiente da hospedagem.</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code><p className="muted small">Nunca coloque a chave service_role no navegador.</p></div></div>;
 
-  if (!session) return <div className="login-screen"><div className="login-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="login-brand"><div className="brand-mark"><Command /></div><span>VEXLOR<span className="brand-dot">.</span>LABS</span></div><div className="login-copy"><p className="eyebrow">WORKSPACE / 001</p><h1>Organize o trabalho.<br/><span>Construa o futuro.</span></h1><p>Projetos, pessoas e ideias em um só lugar.</p></div><div className="login-foot">TECHNOLOGY. CREATIVITY. GROWTH.</div></div><div className="login-panel"><form className="login-form" onSubmit={signIn}><p className="eyebrow">ÁREA RESTRITA</p><h2>Bem-vindo de volta</h2><p className="muted">Entre com seu e-mail e senha para continuar.</p><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" required /></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Sua senha" required /></label>{authError && <div className="alert error"><AlertCircle size={16}/>{authError}</div>}<button className="primary full" disabled={authLoading}>{authLoading ? 'Entrando...' : 'Entrar'} <ArrowRight size={17}/></button><p className="muted tiny">Acesso exclusivo aos integrantes da Vexlor.labs.</p></form></div></div>;
+  if (!session) return <div className="login-screen"><div className="login-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="login-brand"><div className="brand-mark"><Command /></div><span>VEXLOR<span className="brand-dot">.</span>LABS</span></div><div className="login-copy"><p className="eyebrow">WORKSPACE / 001</p><h1>Organize o trabalho.<br/><span>Construa o futuro.</span></h1><p>Projetos, pessoas e ideias em um só lugar.</p></div><div className="login-foot">TECHNOLOGY. CREATIVITY. GROWTH.</div></div><div className="login-panel"><form className="login-form" onSubmit={signIn}><p className="eyebrow">ÁREA RESTRITA</p><h2>Bem-vindo de volta</h2><p className="muted">Entre com seu e-mail e senha para continuar.</p><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" required /></label><label>Setor<select value={loginDepartment} onChange={e=>setLoginDepartment(e.target.value)} required>{departments.map(department=><option key={department} value={department}>{department}</option>)}</select></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Sua senha" required /></label>{authError && <div className="alert error"><AlertCircle size={16}/>{authError}</div>}<button className="primary full" disabled={authLoading}>{authLoading ? 'Entrando...' : 'Entrar'} <ArrowRight size={17}/></button><p className="muted tiny">Acesso exclusivo aos integrantes da Vexlor.labs.</p></form></div></div>;
 
   return <div className="app-shell">
     <aside className="sidebar">
