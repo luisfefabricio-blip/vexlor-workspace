@@ -3,7 +3,7 @@ import { Hash, Send, MessageCircle, Users, LoaderCircle, LockKeyhole } from 'luc
 
 const channels = [
   { id: 'geral', name: 'Geral', description: 'Todos os integrantes', icon: Users },
-  { id: 'vexlor-ai', name: 'Vexlor.IA', description: 'Responsável: Lucas', responsibleEmail: 'lucasgarniersantos@gmail.com' },
+  { id: 'vexlor-ai', name: 'Vexlor.IA', description: 'Responsável: Lucas • Acesso: Lucas e Luis Felipe', allowedEmails: ['lucasgarniersantos@gmail.com', 'luis.fefabricio@gmail.com'] },
   { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Responsável: Ninguém (ainda)' },
   { id: 'vexlor-digital', name: 'Vexlor.Digital', description: 'Responsável: Luis Felipe', responsibleEmail: 'luis.fefabricio@gmail.com' },
   { id: 'vexlor-analista', name: 'Vexlor.Analista', description: 'Responsável ainda não definido' },
@@ -20,7 +20,7 @@ export default function Chat({ supabase, session }) {
   const currentEmail = (session.user.email || '').toLowerCase();
   const visibleChannels = channels;
   const selected = channels.find(item => item.id === active);
-  const canAccess = !selected.responsibleEmail || selected.responsibleEmail === currentEmail;
+  const canAccess = !selected.allowedEmails || selected.allowedEmails.includes(currentEmail);
 
   useEffect(() => {
     let alive = true;
