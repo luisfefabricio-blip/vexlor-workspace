@@ -29,13 +29,14 @@ export default function Chat({ supabase, session }) {
   const [active, setActive] = useState('geral');
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState('');
-  const [senderName, setSenderName] = useState(session.user.user_metadata?.full_name || session.user.user_metadata?.name || 'Luis Felipe');
-  const [senderDepartment, setSenderDepartment] = useState('Equipe Vexlor');
+  const [senderName, setSenderName] = useState(session.user.user_metadata?.full_name || session.user.user_metadata?.name || 'Integrante');
+  const [senderDepartment, setSenderDepartment] = useState('');
   const [profileById, setProfileById] = useState({});
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [unread, setUnread] = useState({});
+  const ownDepartmentChannel = { 'Vexlor.IA': 'vexlor-ai', 'Vexlor.Growth': 'vexlor-growth', 'Vexlor.Digital': 'vexlor-digital', 'Vexlor.Analista': 'vexlor-analista' }; 
   const visibleChannels = channels;
   const selected = channels.find(item => item.id === active);
   const canAccess = true;
@@ -116,7 +117,12 @@ export default function Chat({ supabase, session }) {
         setProfileById(profiles);
         const ownProfile = profiles[session.user.id];
         if (ownProfile?.full_name && !['novo integrante', 'integrante'].includes(String(ownProfile.full_name).trim().toLowerCase())) setSenderName(ownProfile.full_name);
-        if (ownProfile?.department) setSenderDepartment(ownProfile.department);
+        else setError('Seu perfil não tem um nome válido cadastrado. Peça ao administrador para corrigir seu cadastro.');
+        if (ownProfile?.department) {
+          setSenderDepartment(ownProfile.department);
+          const ownChannel = ownDepartmentChannel[ownProfile.department];
+          if (ownChannel) setActive(current => current === 'geral' ? ownChannel : current);
+        } else setError('Seu perfil não tem um setor cadastrado. Peça ao administrador para corrigir seu cadastro.');
       });
 
     supabase.from('chat_messages').select('*').eq('channel', active)
@@ -148,6 +154,11 @@ export default function Chat({ supabase, session }) {
     if (!content || sending) return;
     setSending(true);
     setError('');
+    if (!senderDepartment || !senderName || senderName === 'Integrante') {
+      setError('Não foi possível identificar seu nome e setor. Confira seu cadastro antes de enviar mensagens.');
+      setSending(false);
+      return;
+    }
     const { data, error: insertError } = await supabase.from('chat_messages')
       .insert({ channel: active, content, user_id: session.user.id, sender_name: senderName, sender_department: senderDepartment })
       .select().single();
