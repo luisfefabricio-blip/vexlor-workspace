@@ -61,3 +61,44 @@
 .proposal-filters{display:flex;gap:8px;flex-wrap:wrap}.proposal-filters button{border:1px solid var(--line);background:#171e2c;color:var(--muted);border-radius:8px;padding:8px 12px;font-size:11px}.proposal-filters button.active{background:#29345b;color:#dce2ff;border-color:#5364a0}
 .proposal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.proposal-card{background:#151c2a;border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:11px;min-width:0}.proposal-card h3{font:600 15px 'Space Grotesk';margin:0}.proposal-card>p{font-size:12px;line-height:1.5;margin:0;white-space:pre-wrap}.proposal-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.proposal-status{font-size:10px;border-radius:20px;padding:5px 9px;background:#3a3440;color:#e6c88b}.proposal-status.approved{background:#183d35;color:#72d9b1}.proposal-status.rejected{background:#452832;color:#f3a0ad}.proposal-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10px}.proposal-meta span,.proposal-result{display:flex;align-items:center;gap:5px}.proposal-card details{border-top:1px solid var(--line);padding-top:9px;font-size:11px}.proposal-card summary{cursor:pointer;color:#c5cce0}.proposal-card details p,.proposal-card details ul{color:var(--muted);line-height:1.6;white-space:pre-wrap}.proposal-actions{display:flex;gap:8px;flex-wrap:wrap}.proposal-actions button{display:flex;align-items:center;gap:6px;font-size:11px}.proposal-actions .secondary{background:#292f3e;border:1px solid var(--line);color:#e5e9f3;border-radius:8px;padding:9px 12px}.proposal-result{color:#72d9b1;font-size:11px}.proposal-people{display:grid;gap:9px;padding:12px;border:1px solid var(--line);border-radius:9px}.proposal-people>strong{font-size:12px}.proposal-people>p{font-size:10px;margin:0}.proposal-person{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px, .9fr);align-items:center;gap:10px}.proposal-check{display:flex;align-items:center;gap:8px;font-size:11px}.proposal-person select{min-width:0;background:#171e2c;border:1px solid #30394c;color:#eef1f8;border-radius:7px;padding:8px;font-size:10px}.proposal-modal{max-height:90vh;overflow-y:auto}
 @media(max-width:700px){.proposal-person{grid-template-columns:1fr}.proposal-actions button{flex:1;justify-content:center}}
+
+/* Identidade visual Vexlor: preto, branco e cinza */
+:root{
+  color:#f5f5f5;background:#080808;
+  --panel:#141414;--panel2:#1d1d1d;--line:#353535;--muted:#a3a3a3;
+  --blue:#d4d4d4;--purple:#8a8a8a;
+}
+body,.login-screen{background:#080808}
+.login-art{background:radial-gradient(ellipse at 65% 55%,#303030 0%,#191919 42%,#080808 78%)}
+.orb{border-color:#77777755}
+.orb-one{box-shadow:0 0 100px #ffffff0d inset}
+.orb-two{border-color:#99999955}
+.brand-mark{background:linear-gradient(135deg,#f0f0f0,#777777);color:#090909}
+.brand-dot,.login-copy h1 span,.eyebrow{color:#d0d0d0}
+.login-panel,.sidebar{background:#101010}
+.login-form input,.data-form input,.data-form textarea,.data-form select,
+.search-box,.icon-button,.finance-filter select,.feature-toolbar select,
+.chat-composer input,.proposal-person select{background:#1b1b1b;color:#f5f5f5;border-color:#414141}
+.primary{background:linear-gradient(110deg,#eeeeee,#a0a0a0);color:#111;box-shadow:0 7px 24px #ffffff12}
+.nav-item:hover,.nav-item.active{background:#292929;color:#fff}
+.nav-item.active svg,.text-button{color:#e0e0e0}
+.nav-count,.column-count{background:#333;color:#eee}
+.avatar,.tiny-avatar,.stat-icon,.client-icon,.chat-header-icon,.chat-room.active .chat-room-icon{
+  background:#333;color:#f0f0f0
+}
+.stat-icon{background:#292929;color:#e5e5e5}
+.task-department,.proposal-filters button.active{background:#333;color:#f2f2f2;border-color:#555}
+.task-card,.proposal-card,.chat-message-body{background:#1b1b1b;border-color:#3a3a3a}
+.kanban-column,.chat-rooms{background:#111}
+.chat-room:hover,.chat-room.active,.chat-message.own .chat-message-body{background:#303030;border-color:#505050}
+.chat-room-icon{background:#242424;color:#c0c0c0}
+.chat-rooms-heading{color:#ddd}
+.chat-header-icon{background:#303030;color:#eee}
+.chat-message-meta strong{color:#eee}
+.chat-message-department{color:#bdbdbd}
+.chat-composer,.notification-preview{background:#141414}
+.proposal-filters button{background:#1b1b1b}
+.proposal-filters button.active{background:#333;color:#fff}
+.move-button{background:#292929;border-color:#4a4a4a;color:#eee}
+.login-form input:focus,.data-form input:focus,.data-form textarea:focus,.data-form select:focus,
+.chat-composer input:focus{border-color:#bdbdbd}
