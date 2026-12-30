@@ -36,7 +36,6 @@ export default function Chat({ supabase, session }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [unread, setUnread] = useState({});
-  const ownDepartmentChannel = { 'Vexlor.IA': 'vexlor-ai', 'Vexlor.Growth': 'vexlor-growth', 'Vexlor.Digital': 'vexlor-digital', 'Vexlor.Analista': 'vexlor-analista' }; 
   const visibleChannels = channels;
   const selected = channels.find(item => item.id === active);
   const canAccess = true;
@@ -120,8 +119,6 @@ export default function Chat({ supabase, session }) {
         else setError('Seu perfil não tem um nome válido cadastrado. Peça ao administrador para corrigir seu cadastro.');
         if (ownProfile?.department) {
           setSenderDepartment(ownProfile.department);
-          const ownChannel = ownDepartmentChannel[ownProfile.department];
-          if (ownChannel) setActive(current => current === 'geral' ? ownChannel : current);
         } else setError('Seu perfil não tem um setor cadastrado. Peça ao administrador para corrigir seu cadastro.');
       });
 
