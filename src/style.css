@@ -102,3 +102,29 @@ body,.login-screen{background:#080808}
 .move-button{background:#292929;border-color:#4a4a4a;color:#eee}
 .login-form input:focus,.data-form input:focus,.data-form textarea:focus,.data-form select:focus,
 .chat-composer input:focus{border-color:#bdbdbd}
+
+
+/* Microanimações da experiência Vexlor */
+.login-screen{animation:login-screen-in .75s cubic-bezier(.2,.75,.25,1) both}
+.login-art{animation:login-art-in 1s cubic-bezier(.2,.75,.25,1) both}
+.login-panel{animation:login-panel-in .8s .08s cubic-bezier(.2,.75,.25,1) both}
+.login-form>*{animation:login-field-in .55s both}
+.login-form>*:nth-child(1){animation-delay:.12s}
+.login-form>*:nth-child(2){animation-delay:.18s}
+.login-form>*:nth-child(3){animation-delay:.24s}
+.login-form>*:nth-child(4){animation-delay:.30s}
+.login-form>*:nth-child(5){animation-delay:.36s}
+.login-form>*:nth-child(6){animation-delay:.42s}
+.login-form>*:nth-child(7){animation-delay:.48s}
+.page-transition{animation:workspace-page-in .32s cubic-bezier(.2,.75,.25,1) both}
+.nav-item{transition:background .22s ease,color .22s ease,transform .22s ease}
+.nav-item:hover{transform:translateX(3px)}
+.nav-item.active{box-shadow:inset 3px 0 0 #f0f0f0;transform:translateX(2px)}
+.nav-item svg{transition:transform .22s ease}
+.nav-item.active svg{transform:scale(1.08)}
+@keyframes login-screen-in{from{opacity:0}to{opacity:1}}
+@keyframes login-art-in{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+@keyframes login-panel-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes login-field-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes workspace-page-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.login-screen,.login-art,.login-panel,.login-form>*,.page-transition{animation:none!important}.nav-item,.nav-item svg{transition:none!important}.nav-item:hover,.nav-item.active{transform:none}}
