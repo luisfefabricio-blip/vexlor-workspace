@@ -38,3 +38,15 @@
 .chat-composer button{flex:none}
 .chat-error{padding:8px 16px;background:#402128;color:#ffb5c0;font-size:11px}
 @media(max-width:700px){.chat-page{grid-template-columns:1fr;height:calc(100vh - 180px);min-height:500px;margin-top:15px}.chat-rooms{padding:10px;border-right:0;border-bottom:1px solid var(--line)}.chat-rooms-heading{display:none}.chat-rooms{display:flex;gap:6px;overflow-x:auto}.chat-room{width:auto;flex:none;padding:7px}.chat-room-icon{width:30px;height:30px}.chat-room-label small{display:none}.chat-message{max-width:95%}.chat-composer{padding:10px}.chat-composer button span{display:none}}
+
+/* Notificações do chat */
+.notification-control{position:relative}
+.notification-bell{position:relative}
+.notification-count{position:absolute;right:-5px;top:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#e34d68;color:white;font-size:10px;display:grid;place-items:center}
+.notification-preview{position:absolute;right:0;top:44px;width:280px;z-index:20;padding:12px;background:#151c2a;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 35px #0009}
+.notification-preview>strong{display:block;font-size:12px;margin-bottom:8px}
+.notification-preview button{display:block;width:100%;padding:9px 4px;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:#eef1f8}
+.notification-preview button b,.notification-preview button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notification-preview button b{font-size:11px;color:#bfc8ff}
+.notification-preview button span,.notification-preview small{font-size:10px;color:var(--muted);margin-top:4px}
+.chat-message-department{font-size:9px;color:#9da9d0}
