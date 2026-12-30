@@ -4,7 +4,7 @@ import { Hash, Send, MessageCircle, Users, LoaderCircle } from 'lucide-react';
 const channels = [
   { id: 'geral', name: 'Geral', description: 'Responsáveis: Todos os integrantes', icon: Users },
   { id: 'vexlor-ai', name: 'Vexlor.IA', description: 'Responsável: Lucas' },
-  { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Responsável: Ninguém (ainda)' },
+  { id: 'vexlor-growth', name: 'Vexlor.Growth', description: 'Responsável: Huerick' },
   { id: 'vexlor-digital', name: 'Vexlor.Digital', description: 'Responsável: Luis Felipe' },
   { id: 'vexlor-analista', name: 'Vexlor.Analista', description: 'Responsável: Gustavo' },
 ];
