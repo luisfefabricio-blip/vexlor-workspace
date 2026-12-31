@@ -66,7 +66,7 @@ export default function App() {
 
   useEffect(() => {
     if (!showEntry) return;
-    const timer = window.setTimeout(() => setShowEntry(false), 2300);
+    const timer = window.setTimeout(() => setShowEntry(false), 3000);
     return () => window.clearTimeout(timer);
   }, [showEntry]);
 
@@ -89,6 +89,7 @@ export default function App() {
       await supabase.auth.signOut();
       setAuthError('O setor selecionado não corresponde ao setor cadastrado nesta conta. Selecione ' + profile.department + '.');
     }
+    setEmail(''); setPassword('');
     setAuthLoading(false);
   }
 
@@ -145,7 +146,7 @@ export default function App() {
 
   if (!supabase) return <div className="center-screen"><div className="setup-card"><img className="brand-logo setup-brand-logo" src={`${import.meta.env.BASE_URL}vexlor-logo.svg?v=3`} alt="Vexlor Labs" /><p className="eyebrow">CONFIGURAÇÃO NECESSÁRIA</p><h1>Conecte o seu banco de dados</h1><p>O projeto já está preparado. Falta adicionar a URL e a chave pública do projeto Supabase nas variáveis de ambiente da hospedagem.</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code><p className="muted small">Nunca coloque a chave service_role no navegador.</p></div></div>;
 
-  if (!session) return <div className="login-screen"><div className="login-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="login-brand"><img className="brand-logo login-brand-logo" src={`${import.meta.env.BASE_URL}vexlor-logo.svg?v=3`} alt="Vexlor Labs" /></div><div className="login-copy"><p className="eyebrow">WORKSPACE / 001</p><h1>Organize o trabalho.<br/><span>Construa o futuro.</span></h1><p>Projetos, pessoas e ideias em um só lugar.</p></div><div className="login-foot">TECHNOLOGY. CREATIVITY. GROWTH.</div></div><div className="login-panel"><form className="login-form" onSubmit={signIn}><p className="eyebrow">ÁREA RESTRITA</p><h2>Bem-vindo de volta</h2><p className="muted">Entre com seu e-mail e senha para continuar.</p><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" required /></label><label>Setor<select value={loginDepartment} onChange={e=>setLoginDepartment(e.target.value)} required><option value="" disabled>Selecione seu setor</option>{departments.map(department=><option key={department} value={department}>{department}</option>)}</select></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Sua senha" required /></label>{authError && <div className="alert error"><AlertCircle size={16}/>{authError}</div>}<button className="primary full" disabled={authLoading}>{authLoading ? 'Entrando...' : 'Entrar'} <ArrowRight size={17}/></button><p className="muted tiny">Acesso exclusivo aos integrantes da Vexlor.labs.</p></form></div></div>;
+  if (!session) return <div className="login-screen"><div className="login-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="login-brand"><img className="brand-logo login-brand-logo" src={`${import.meta.env.BASE_URL}vexlor-logo.svg?v=3`} alt="Vexlor Labs" /></div><div className="login-copy"><p className="eyebrow">WORKSPACE / 001</p><h1>Organize o trabalho.<br/><span>Construa o futuro.</span></h1><p>Projetos, pessoas e ideias em um só lugar.</p></div><div className="login-foot">TECHNOLOGY. CREATIVITY. GROWTH.</div></div><div className="login-panel"><form className="login-form" onSubmit={signIn} autoComplete="off"><p className="eyebrow">ÁREA RESTRITA</p><h2>Bem-vindo de volta</h2><p className="muted">Entre com seu e-mail e senha para continuar.</p><label>E-mail<input type="email" name="vexlor-login-user" autoComplete="off" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" required /></label><label>Setor<select value={loginDepartment} onChange={e=>setLoginDepartment(e.target.value)} required><option value="" disabled>Selecione seu setor</option>{departments.map(department=><option key={department} value={department}>{department}</option>)}</select></label><label>Senha<input type="password" name="vexlor-login-pass" autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Sua senha" required /></label>{authError && <div className="alert error"><AlertCircle size={16}/>{authError}</div>}<button className="primary full" disabled={authLoading}>{authLoading ? 'Entrando...' : 'Entrar'} <ArrowRight size={17}/></button><p className="muted tiny">Acesso exclusivo aos integrantes da Vexlor.labs.</p></form></div></div>;
 
   if (session && showEntry) return <LoginTransition />;
 
