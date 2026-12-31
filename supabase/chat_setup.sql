@@ -43,3 +43,11 @@ begin
     alter publication supabase_realtime add table public.chat_messages;
   end if;
 end $$;
+
+ 
+-- Cadastro do integrante Huerick no setor Vexlor.Growth.
+insert into public.profiles (id, full_name, department)
+values ('175f8626-15cf-4b28-a7d9-d822b953bb2f', 'Huerick', 'Vexlor.Growth')
+on conflict (id) do update
+set full_name = excluded.full_name,
+    department = excluded.department;
