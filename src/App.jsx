@@ -14,7 +14,7 @@ import {
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
 
 const columns = [
   { id: 'todo', title: 'A fazer', color: 'gray' },
@@ -29,6 +29,7 @@ const dateLabel = (value) => value ? new Date(value + 'T12:00:00').toLocaleDateS
 export default function App() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
+  const [showEntry, setShowEntry] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginDepartment, setLoginDepartment] = useState('');
@@ -54,11 +55,20 @@ export default function App() {
       setSession(data.session);
       setAuthReady(true);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+      if (nextSession) setShowEntry(true);
+    });
     return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => { if (session) loadData(); }, [session]);
+
+  useEffect(() => {
+    if (!showEntry) return;
+    const timer = window.setTimeout(() => setShowEntry(false), 2300);
+    return () => window.clearTimeout(timer);
+  }, [showEntry]);
 
   async function signIn(event) {
     event.preventDefault();
@@ -136,6 +146,8 @@ export default function App() {
   if (!supabase) return <div className="center-screen"><div className="setup-card"><img className="brand-logo setup-brand-logo" src={`${import.meta.env.BASE_URL}vexlor-logo.svg?v=3`} alt="Vexlor Labs" /><p className="eyebrow">CONFIGURAÇÃO NECESSÁRIA</p><h1>Conecte o seu banco de dados</h1><p>O projeto já está preparado. Falta adicionar a URL e a chave pública do projeto Supabase nas variáveis de ambiente da hospedagem.</p><code>VITE_SUPABASE_URL</code><code>VITE_SUPABASE_ANON_KEY</code><p className="muted small">Nunca coloque a chave service_role no navegador.</p></div></div>;
 
   if (!session) return <div className="login-screen"><div className="login-art"><div className="orb orb-one"/><div className="orb orb-two"/><div className="login-brand"><img className="brand-logo login-brand-logo" src={`${import.meta.env.BASE_URL}vexlor-logo.svg?v=3`} alt="Vexlor Labs" /></div><div className="login-copy"><p className="eyebrow">WORKSPACE / 001</p><h1>Organize o trabalho.<br/><span>Construa o futuro.</span></h1><p>Projetos, pessoas e ideias em um só lugar.</p></div><div className="login-foot">TECHNOLOGY. CREATIVITY. GROWTH.</div></div><div className="login-panel"><form className="login-form" onSubmit={signIn}><p className="eyebrow">ÁREA RESTRITA</p><h2>Bem-vindo de volta</h2><p className="muted">Entre com seu e-mail e senha para continuar.</p><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="seu@email.com" required /></label><label>Setor<select value={loginDepartment} onChange={e=>setLoginDepartment(e.target.value)} required><option value="" disabled>Selecione seu setor</option>{departments.map(department=><option key={department} value={department}>{department}</option>)}</select></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Sua senha" required /></label>{authError && <div className="alert error"><AlertCircle size={16}/>{authError}</div>}<button className="primary full" disabled={authLoading}>{authLoading ? 'Entrando...' : 'Entrar'} <ArrowRight size={17}/></button><p className="muted tiny">Acesso exclusivo aos integrantes da Vexlor.labs.</p></form></div></div>;
+
+  if (session && showEntry) return <LoginTransition />;
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -223,5 +235,17 @@ function ChatNotifications({ supabase, session, onOpenChat, onUnreadChange }) {
         <b>{item.title}</b><span>{item.body}</span>
       </button>)}
     </div>}
+  </div>;
+}
+
+
+function LoginTransition() {
+  const logo = `${import.meta.env.BASE_URL}vexlor-logo.svg?v=3`;
+  return <div className="vexlor-entry-screen" aria-label="Entrando no Vexlor Workspace">
+    <img className="entry-logo-full" src={logo} alt="Vexlor Labs" />
+    <div className="entry-logo-halves" aria-hidden="true">
+      <div className="entry-logo-half entry-logo-left"><img src={logo} alt="" /></div>
+      <div className="entry-logo-half entry-logo-right"><img src={logo} alt="" /></div>
+    </div>
   </div>;
 }
