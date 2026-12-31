@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220">
+<g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M48 103h28a17 17 0 0 1 0 34H48"/>
+<path d="M80 120 166 42 215 83 310 0"/>
+<circle cx="166" cy="42" r="15" fill="#080808"/>
+<circle cx="215" cy="83" r="12" fill="#080808"/>
+<path d="m281 7 33-7-2 34"/>
+</g>
+<text x="260" y="202" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="300" letter-spacing="3" text-anchor="middle">VEXLOR LABS</text>
+</svg>
