@@ -128,3 +128,14 @@ body,.login-screen{background:#080808}
 @keyframes login-field-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @keyframes workspace-page-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.login-screen,.login-art,.login-panel,.login-form>*,.page-transition{animation:none!important}.nav-item,.nav-item svg{transition:none!important}.nav-item:hover,.nav-item.active{transform:none}}
+
+
+/* Logo oficial Vexlor Labs */
+.brand-logo{display:block;object-fit:contain;filter:drop-shadow(0 5px 16px #0008)}
+.login-brand{display:flex;align-items:center;justify-content:flex-start}
+.login-brand-logo{width:min(270px,72%);height:auto;max-height:150px}
+.sidebar-brand{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:8px 8px 24px}
+.sidebar-brand-logo{width:165px;height:82px;object-fit:contain;object-position:left center}
+.sidebar-brand small{font-size:9px;letter-spacing:2px;color:var(--muted);margin-left:3px}
+.setup-brand-logo{width:220px;max-width:100%;height:auto;margin:0 auto 22px}
+@media(max-width:700px){.sidebar-brand{flex-direction:row;align-items:center;padding:0 5px 12px}.sidebar-brand-logo{width:125px;height:58px}.sidebar-brand small{margin-left:0}}
