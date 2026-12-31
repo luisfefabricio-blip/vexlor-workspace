@@ -141,3 +141,21 @@ body,.login-screen{background:#080808}
 @media(max-width:700px){.sidebar-brand{flex-direction:row;align-items:center;padding:0 5px 12px}.sidebar-brand-logo{width:125px;height:58px}.sidebar-brand small{margin-left:0}}
 
 .topbar-brand-logo{width:150px;height:86px;object-fit:contain;object-position:left center;margin:0 0 2px}
+
+
+/* Abertura animada após autenticação */
+.vexlor-entry-screen{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000;overflow:hidden;animation:entry-screen-out .45s ease 1.85s forwards}
+.entry-logo-full{display:block;width:min(70vw,562px);height:auto;max-height:70vh;object-fit:contain;animation:entry-logo-hide .25s ease .85s forwards}
+.entry-logo-halves{position:absolute;width:min(70vw,562px);aspect-ratio:562/324;left:50%;top:50%;transform:translate(-50%,-50%)}
+.entry-logo-half{position:absolute;top:0;width:50%;height:100%;overflow:hidden;opacity:0;animation:entry-half-show .01s linear .85s forwards}
+.entry-logo-half img{position:absolute;top:0;width:200%;height:100%;max-width:none;object-fit:fill}
+.entry-logo-left{left:0;animation:entry-split-left .95s cubic-bezier(.7,0,.2,1) .9s forwards}
+.entry-logo-left img{left:0}
+.entry-logo-right{right:0;animation:entry-split-right .95s cubic-bezier(.7,0,.2,1) .9s forwards}
+.entry-logo-right img{right:0}
+@keyframes entry-logo-hide{to{opacity:0;transform:scale(1.04)}}
+@keyframes entry-half-show{to{opacity:1}}
+@keyframes entry-split-left{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(-110vw)}}
+@keyframes entry-split-right{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(110vw)}}
+@keyframes entry-screen-out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.vexlor-entry-screen,.entry-logo-full,.entry-logo-half{animation-duration:.01ms;animation-delay:0ms}}
