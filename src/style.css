@@ -159,3 +159,12 @@ body,.login-screen{background:#080808}
 @keyframes entry-split-right{0%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(110vw)}}
 @keyframes entry-screen-out{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.vexlor-entry-screen,.entry-logo-full,.entry-logo-half{animation-duration:.01ms;animation-delay:0ms}}
+
+/* Animação completa: logo entra, ganha destaque e se abre para revelar o painel */
+.vexlor-entry-screen{background:#050505;animation:entry-screen-out .55s cubic-bezier(.7,0,.3,1) 2.45s forwards}
+.entry-logo-full{opacity:0;transform:scale(.28);animation:entry-logo-arrive .85s cubic-bezier(.16,1,.3,1) .12s forwards,entry-logo-hide .28s ease 1.48s forwards}
+.entry-logo-halves{opacity:1}
+.entry-logo-half{opacity:0}
+.entry-logo-left{animation:entry-half-show .01s linear 1.48s forwards,entry-split-left 1.05s cubic-bezier(.7,0,.2,1) 1.52s forwards}
+.entry-logo-right{animation:entry-half-show .01s linear 1.48s forwards,entry-split-right 1.05s cubic-bezier(.7,0,.2,1) 1.52s forwards}
+@keyframes entry-logo-arrive{0%{opacity:0;transform:scale(.28)}65%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
